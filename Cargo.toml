@@ -20,3 +20,9 @@ repository = "https://github.com/askama-rs/askama"
 license = "MIT OR Apache-2.0"
 edition = "2024"
 rust-version = "1.88"
+
+# The reference blob is compiled with this profile. Keeping the name section
+# leaves the artifact inspectable; debug info is still dropped to keep the blob
+# a reasonable size. C-ABI exports are preserved regardless of this setting.
+[profile.release]
+strip = "debuginfo"
