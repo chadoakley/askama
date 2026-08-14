@@ -36,6 +36,7 @@ impl<'a> Generator<'a, '_> {
         let filter = match *name {
             "assigned_or" => Self::visit_assigned_or,
             "center" => Self::visit_center_filter,
+            "collapse_blanks" => Self::visit_collapse_blanks_filter,
             "default" => Self::visit_default_filter,
             "defined_or" => Self::visit_defined_or,
             "deref" => Self::visit_deref_filter,
@@ -258,6 +259,26 @@ impl<'a> Generator<'a, '_> {
         quote_into!(buf, span, {
             askama::filters::HtmlSafeOutput(askama::filters::#name(#arg)?)
         });
+        Ok(DisplayWrap::Unwrapped)
+    }
+
+    fn visit_collapse_blanks_filter(
+        &mut self,
+        ctx: &Context<'_>,
+        buf: &mut Buffer,
+        args: &[WithSpan<Box<Expr<'a>>>],
+        node: Span,
+    ) -> Result<DisplayWrap, CompileError> {
+        ensure_filter_has_feature_alloc(ctx, "collapse_blanks", node)?;
+
+        let arg = no_arguments(ctx, "collapse_blanks", args)?;
+        let span = ctx.span_for_node(node);
+        let arg = self.visit_arg(ctx, arg, span)?;
+
+        quote_into!(buf, span, {
+            askama::filters::collapse_blanks(#arg)?
+        });
+
         Ok(DisplayWrap::Unwrapped)
     }
 

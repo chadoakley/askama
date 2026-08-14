@@ -10,6 +10,11 @@ license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
+[lib]
+# cdylib exposes this crate's #[no_mangle] extern "C" probe entry points in
+# the wasm build; rlib keeps normal consumers working.
+crate-type = ["cdylib", "rlib"]
+
 [package.metadata.docs.rs]
 features = ["full"]
 rustdoc-args = ["--generate-link-to-definition", "--cfg=docsrs"]
